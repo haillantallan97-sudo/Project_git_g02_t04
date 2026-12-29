@@ -207,3 +207,24 @@ def test_import_does_not_use_the_network():
             "import market_monitor.app as a\n"
             "assert a.server is a.app.server\n")
     subprocess.run([sys.executable, "-c", code], check=True, timeout=120)
+
+@pytest.mark.parametrize("empty_store", [None, {}])
+def test_initial_render_waits_for_data(empty_store):
+    """Selecting instruments during the initial load must not produce HTTP 500."""
+    client = dashboard.create_app().server.test_client()
+    callbacks = {c["output"]: c for c in client.get("/_dash-dependencies").get_json()}
+    output = next(name for name in callbacks if "base100-chart.figure" in name)
+    callback = callbacks[output]
+    inputs = [
+        {**entry, "value": value}
+        for entry, value in zip(callback["inputs"], [empty_store, ["NDX"]], strict=True)
+    ]
+    outputs = [
+        {"id": component, "property": prop}
+        for component, prop in (name.rsplit(".", 1) for name in output.strip(".").split("..."))
+    ]
+    response = client.post("/_dash-update-component", json={
+        "output": output, "outputs": outputs, "inputs": inputs,
+        "changedPropIds": ["tickers.value"], "state": [],
+    })
+    assert response.status_code == 204

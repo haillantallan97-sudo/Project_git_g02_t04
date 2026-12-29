@@ -25,6 +25,7 @@ from pathlib import Path
 
 import pandas as pd
 from dash import Dash, Input, Output, dcc, html
+from dash.exceptions import PreventUpdate
 
 from .analytics import analyze
 from .charts import empty_figure, label, line_figure
@@ -266,6 +267,9 @@ def daily_table(series: pd.DataFrame, sessions: int = 20) -> html.Div:
 # --------------------------------------------------------------------------- #
 def render(store: dict, tickers: list[str] | None) -> tuple:
     """Callback: turn the stored result into the visible page."""
+    if not store:
+        # Controls can change before the initial data request finishes.
+        raise PreventUpdate
     visible = [t for t in TICKERS if t in (tickers or [])]  # fixed order
     metrics = {} if store["error"] else store["metrics"]
     header = (message_box(store), status_bar(store), kpi_cards(metrics), risk_table(metrics))
