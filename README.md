@@ -20,7 +20,7 @@ The Bloomberg mapping is intended for use when an authorized Bloomberg connectio
 | Wijdane Garab | @wijdanegarab | Data acquisition, providers, cache, validation | feature/data-provider | Louis |
 | Louis Alexandre Villard | @villardlouisalexandre-dot | Financial analytics, formulas and unit tests | feature/financial-analytics | Allan |
 | Allan Haillant | @haillantallan97-sudo | Dash interface, charts, interactive controls | feature/dashboard | Wijdane |
-| Dorian Payet | @dpersoff-bot | Linux, CI, deployment, integration and release | feature/deployment | Dorian |
+| Dorian Payet | @dpersoff-bot | Linux, CI, deployment, integration and release | feature/deployment | Louis |
 
 ## Architecture
 
