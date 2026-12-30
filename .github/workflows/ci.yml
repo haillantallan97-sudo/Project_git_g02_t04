@@ -1,0 +1,77 @@
+# Runs on every pull request and on every update of main.
+# No secret and no market data provider are needed.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The workflow can read the code, nothing else.
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: bash scripts/run.sh --install
+      - name: Check that the dependencies are compatible
+        run: .venv/bin/python -m pip check
+      # "unshare --net" gives the tests a machine without any network except
+      # its own loopback: they cannot depend on Yahoo Finance or Bloomberg.
+      - name: Run the tests without network
+        run: |
+          sudo unshare --net bash -c \
+            "ip link set lo up && sudo -u $USER bash scripts/run.sh --test"
+
+  launch:
+    name: Clean launch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the Bash scripts
+        run: shellcheck scripts/run.sh deploy/install.sh
+      - name: Start the dashboard and check it
+        run: |
+          bash scripts/run.sh > server.log 2>&1 &
+          python3 scripts/smoke_test.py
+      - name: Server log
+        if: always()
+        run: cat server.log
+
+  deployment:
+    name: Deployment (systemd)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deploy the service
+        run: sudo bash deploy/install.sh
+      - name: Check the deployed dashboard
+        run: python3 /opt/market-monitor/scripts/smoke_test.py
+      - name: Deploy again, as for an update
+        run: |
+          sudo bash deploy/install.sh
+          python3 /opt/market-monitor/scripts/smoke_test.py
+      - name: Check that systemd restarts the service after a crash
+        run: |
+          sudo systemctl kill --signal=SIGKILL market-monitor
+          sleep 8
+          python3 /opt/market-monitor/scripts/smoke_test.py
+          systemctl is-active market-monitor
+      - name: Service log
+        if: always()
+        run: sudo journalctl -u market-monitor --no-pager
