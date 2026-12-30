@@ -1,0 +1,21 @@
+# systemd service, installed by deploy/install.sh
+[Unit]
+Description=Market Monitor dashboard (NVDA / NASDAQ-100)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=market-monitor
+WorkingDirectory=/opt/market-monitor
+EnvironmentFile=/etc/market-monitor.env
+ExecStart=/usr/bin/bash scripts/run.sh
+Restart=on-failure
+RestartSec=5
+# The application cannot gain privileges, change the system or read home folders.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
