@@ -20,7 +20,7 @@ The Bloomberg mapping is intended for use when an authorized Bloomberg connectio
 | Wijdane Garab | @wijdanegarab | Data acquisition, providers, cache, validation | feature/data-provider | Louis |
 | Louis Alexandre Villard | @villardlouisalexandre-dot | Financial analytics, formulas and unit tests | feature/financial-analytics | Allan |
 | Allan Haillant | @haillantallan97-sudo | Dash interface, charts, interactive controls | feature/dashboard | Wijdane |
-| Dorian Payet | @dpersoff-bot | Linux, CI, deployment, integration and release | feature/deployment | Louis |
+| Dorian Payet | @dppersoff-bot | Linux, CI, deployment, integration and release | feature/deployment | Louis |
 
 ## Architecture
 
@@ -28,30 +28,38 @@ The Bloomberg mapping is intended for use when an authorized Bloomberg connectio
       __init__.py
       contracts.py             # Shared data / analytics contracts
       demo.py                  # Explicitly synthetic offline fixture loader
-      providers/               # Dorian: service.py and data adapters
+      providers/               # Wijdane: service.py and data adapters
       analytics.py             # Louis: performance and risk calculations
       app.py                   # Allan: Dash app and callbacks
     data/demo/prices.csv       # Deterministic synthetic test data only
     docs/INTERFACES.md         # Shared interface specification
     tests/                    # Tests by module
-    scripts/run.sh             # Wijdane: clean Linux execution (to implement)
-    .github/workflows/         # Wijdane: CI (to implement)
+    scripts/run.sh             # Dorian: installation and launch on Linux
+    scripts/smoke_test.py      # Dorian: check of a running dashboard
+    deploy/                    # Dorian: systemd service and installer
+    .github/workflows/ci.yml   # Dorian: tests, launch and deployment checks
+    constraints.txt            # Exact versions of every dependency
     requirements.txt
 
 Read [docs/INTERFACES.md](docs/INTERFACES.md) before implementing a module. The fixture loader and shared contracts allow all members to develop separately before integration.
 
-## Development setup
+## Quick start
 
-    python3 -m venv .venv
-    source .venv/bin/activate
-    python -m pip install -r requirements.txt
-    python -m pytest -q
+Linux, Python 3.11 or later:
 
-Once the dashboard and deployment components are integrated, the expected entry point is:
-
+    git clone https://github.com/haillantallan97-sudo/Project_git_g02_t04.git
+    cd Project_git_g02_t04
     bash scripts/run.sh
 
-This is the initial project foundation. The full dashboard, providers, analytics, CI and Linux launcher will be delivered through reviewed feature branches; they are not yet part of this baseline.
+Then open http://127.0.0.1:8050. The script creates `.venv`, installs the pinned dependencies and starts the server. To start offline with the synthetic data, use `MM_PROVIDER=demo bash scripts/run.sh`.
+
+| Command | Role |
+|---|---|
+| `bash scripts/run.sh --test` | install, then run all the tests |
+| `bash scripts/run.sh --dev` | Dash development server |
+| `sudo bash deploy/install.sh` | deploy as a systemd service |
+
+Settings, deployment and CI are described in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Team workflow
 

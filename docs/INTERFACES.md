@@ -9,7 +9,7 @@
 - Use adjusted historical prices consistently where supported; document the exact pricing convention, including any limitations of Bloomberg vs Yahoo Finance.
 - Analytics aligns both series over their common valid trading dates by inner join; no forward filling missing prices.
 
-## Dorian — market_monitor/providers/service.py
+## Wijdane — market_monitor/providers/service.py
 
 Implement:
 
@@ -50,7 +50,7 @@ Use 252 trading days per year by default. Validate positive prices, sufficient o
 
 Implement create_app() returning a Dash application; expose app and server for the launcher, and support python -m market_monitor.app. Do not fetch market data during import. Call get_prices() in callbacks, then analyze(result.prices). Use the same time_series and metrics keys. Display undefined metrics as N/A, returns as percentages, and discrete clear source, timestamp, demo and cache indicators. Provide date controls, refresh, instrument/benchmark display and gracefully handle acquisition/analytics errors. Do not show demo prices as actual quotes.
 
-## Wijdane — Linux, CI and release
+## Dorian — Linux, CI and release
 
 Implement bash scripts/run.sh to create/use a local virtual environment, install dependencies and start the application from the project root on Linux. Document environment variables and deployment mode. CI must run deterministically without any external data credentials; use the shared demo fixture and provider mocks. Validate the integrated app via pytest and a clean checkout. Release tag v1.0.0 is made only after integration and review.
 
